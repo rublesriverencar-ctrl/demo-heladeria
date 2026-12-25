@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Demo pedidos heladería</title>
-<meta name="claude:search" content="Demo interactiva en español de un sistema de pedidos por QR para heladerías. Tiene cuatro vistas: el cliente pide desde su mesa, el personal confirma y prepara, el dueño edita carta y stock, y el administrador controla las heladerías suscritas. Colores fresa y lúcuma con helados dibujados. También: carta digital, menú QR, punto de venta, comandas.">
+<meta name="claude:search" content="Demo interactiva en español de un sistema de pedidos por QR para heladerías. Tiene tres vistas: el cliente pide desde su mesa o para llevar, el personal confirma, prepara y cobra, y el dueño edita carta, stock, extras, QR, sellos y cierre de caja. Helados dibujados sobre un color a elegir. También: carta digital, menú QR, punto de venta, comandas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#230a1f);--ink:light-dark(#3d0f35,#ffeaf1);--soft:light-dark(#74506d,#d9b3cb);--pink:light-dark(#ffb3c7,#702452);--card:light-dark(#fff0f4,#381431);--line:light-dark(#f0c9d6,#5c2a4f);--acc:#ffb02e;--plum:#3d0f35;--bad:light-dark(#b3122f,#ff9aa9)}
@@ -30,7 +30,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 <style>
 #top{position:sticky;top:0;z-index:5;background:var(--plum);color:#fff}
 #top .w{padding-block:8px}
-#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:620px;margin:auto}
+#nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:520px;margin:auto}
 #nav button{background:none;color:#ffd9e5;padding:6px 2px;position:relative;font-size:15px}
 #nav button[aria-current=page]{background:var(--acc);color:var(--plum)}
 #nav b{display:inline-block;min-width:20px;border-radius:10px;background:#fff;color:var(--plum);font-size:13px;line-height:20px;position:absolute;top:-3px;right:0}
@@ -61,13 +61,19 @@ dialog{border:0;border-radius:20px;padding:20px;width:min(480px,calc(100vw - 24p
 dialog form,dialog .d{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:6px;border-bottom:1px solid var(--line)}.dot{width:28px;height:28px;border-radius:50%}
 .pm{display:flex;align-items:center;gap:6px}.pm button{width:44px;padding:0}.pm b{min-width:20px;text-align:center}
+[data-tema=menta]{--pink:light-dark(#a9ead3,#14594a)}[data-tema=cielo]{--pink:light-dark(#a8dcf7,#1a4f73)}[data-tema=lucuma]{--pink:light-dark(#ffd27a,#7a4a0c)}
+.call{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--acc);color:var(--plum);border-radius:16px;padding:12px 14px}.call button{background:#fff;color:var(--plum)}
+.sel{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:420px}.sel i{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}.sel .on{background:var(--acc);box-shadow:none}
+.day{display:grid;grid-template-columns:64px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}.day b{text-align:right}.day .meter{height:18px;border-radius:6px}.day .meter i{background:var(--acc)}
+#qr{background:#fff;border-radius:16px;padding:12px;width:min(260px,100%);margin:auto}#qr svg{display:block;width:100%;height:auto}
 #msg{pointer-events:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:var(--plum);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 2px var(--acc)}#msg:empty{display:none}
 </style>
 <main id="app"></main>
-<footer id="foot" class="w r sp"><span>Demo con productos, ventas y heladerías de ejemplo. Todo se guarda solo en este celular.</span><button class="ln" data-a="reset">Reiniciar demo</button></footer>
+<footer id="foot" class="w r sp"><span>Demo con productos, ventas y clientes de ejemplo. Todo se guarda solo en este celular.</span><button class="ln" data-a="reset">Reiniciar demo</button></footer>
 <div id="bar" hidden></div>
 <dialog id="dlg"></dialog>
 <div id="msg" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), KEY='heladeria-demo-1';
@@ -101,13 +107,14 @@ function seed(){
     {id:105,mesa:5,st:'entregado',t:ago(24),it:[L('p3','Copa especial',14,1,['f2','f2','f3']),L('p1','Cono simple',5,2,['f5'])]},
     {id:107,mesa:2,st:'prep',t:ago(7),it:[L('p2','Cono doble',8,2,['f1','f5'])]},
     {id:108,mesa:7,st:'nuevo',t:ago(2),it:[L('p6','Malteada de fresa',12,1),L('p1','Cono simple',5,1,['f3'],'En vaso, por favor')]}],
-  shops:[
-    {id:'s1',name:'Heladería Copo',who:'La heladería de esta demo',fee:60,paid:true,on:true},
-    {id:'s2',name:'Helados La Plaza',who:'Ejemplo',fee:60,paid:false,on:true},
-    {id:'s3',name:'Dulce Nevado',who:'Ejemplo',fee:90,paid:true,on:true}]};
+  name:'Heladería Copo',tema:'fresa',mesas:8,url:'https://rublesriverencar-ctrl.github.io/demo-heladeria/',snd:true,who:'',tel:'',
+  ext:[{id:'e1',name:'Fudge de chocolate',price:1.5,on:true},{id:'e2',name:'Grageas',price:1,on:true},{id:'e3',name:'Barquillo',price:1,on:true},{id:'e4',name:'Crema batida',price:2,on:true}],
+  calls:[],cierres:[],sel:{'900000555':7},
+  hist:Array.from({length:29},(_,k)=>({d:new Date().setHours(0,0,0,0)-(k+1)*864e5,n:[212,268,341,187,154,176,203][(new Date(Date.now()-(k+1)*864e5).getDay()+5)%7]+k*37%29}))};
 }
+const fix=x=>{const y={...seed(),...x};delete y.shops;if(y.v==='panel')y.v='cliente';return y};
 let S=seed(), pick=null, timer;
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.prod)S=x}catch(e){}
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.prod)S=fix(x)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P=i=>S.prod.find(p=>p.id===i), F=i=>S.flav.find(f=>f.id===i), O=i=>S.ord.find(o=>o.id==i);
 const tot=it=>sum(it.map(l=>l.price*l.n));
@@ -118,6 +125,9 @@ const newId=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5
 /* cuánto stock necesita una lista de productos, y qué falta */
 function need(it){const n={};for(const l of it){const ks=l.fl.length?l.fl:[l.pid];for(const k of ks)n[k]=(n[k]||0)+l.n}return n}
 function lack(it){for(const[k,n]of Object.entries(need(it))){const x=F(k)||P(k);if(!x)return 'Un producto ya no existe en la carta';if(x.stock<n)return x.stock>0?`Solo ${x.stock>1?'quedan':'queda'} ${x.stock} de ${x.name}`:`Se acabó ${x.name}`}return ''}
+const lugar=o=>o.mesa?'Mesa '+o.mesa:'Para llevar'+(o.who?', '+o.who:''), clave=o=>o.mesa?'m'+o.mesa:'o'+o.id;
+const day0=()=>new Date().setHours(0,0,0,0);
+let au;function beep(){if(!S.snd)return;try{au=au||new(window.AudioContext||window.webkitAudioContext)();au.resume();[880,1175].forEach((f,i)=>{const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.36)})}catch(e){}}
 const avail=p=>p.bolas?sum(S.flav.map(f=>f.stock))>=p.bolas:p.stock>0;
 
 function art(k,c,c2,c3){c=/^#[0-9a-f]{6}$/i.test(c)?c:'#f2607f';c2=c2||c;c3=c3||c;
@@ -128,90 +138,102 @@ function art(k,c,c2,c3){c=/^#[0-9a-f]{6}$/i.test(c)?c:'#f2607f';c2=c2||c;c3=c3||
   vaso:`<path d="M46 26 54 5" stroke="#d3203f" stroke-width="4" stroke-linecap="round"/><path d="M22 28h36l-5 45H27z" fill="${c}"/><path d="M48 28h10l-5 45h-9z" fill="#000" fill-opacity=".12"/>${b(31,26,9,'#fff8ef')}${b(47,26,9,'#fff8ef')}${b(39,20,9,'#fff8ef')}`};
   return `<svg viewBox="0 0 80 80" aria-hidden="true">${d[k]||d.cono}</svg>`}
 const pic=p=>p.img&&p.img.startsWith('data:image/')?`<img src="${E(p.img)}" alt="">`:art(p.kind,p.color);
-const lines=it=>`<ul>${it.map(l=>`<li><b>${l.n} × ${E(l.name)}</b>${l.fl.length?`<br><small>${l.fl.map(f=>E(F(f)?.name||'Sabor retirado')).join(', ')}</small>`:''}${l.note?`<br><small>Nota: ${E(l.note)}</small>`:''}</li>`).join('')}</ul>`;
+const lines=it=>`<ul>${it.map(l=>`<li><b>${l.n} × ${E(l.name)}</b>${l.fl.length?`<br><small>${l.fl.map(f=>E(F(f)?.name||'Sabor retirado')).join(', ')}</small>`:''}${l.ex?.length?`<br><small>Con ${l.ex.map(E).join(', ')}</small>`:''}${l.note?`<br><small>Nota: ${E(l.note)}</small>`:''}</li>`).join('')}</ul>`;
 
 const V={
 cliente(){
-  if(!S.shops[0].on)return `<div class="hero"><div class="w"><div class="t"><h1>Carta no disponible</h1><p>Pide directamente en caja, por favor.</p></div>${art('cono','#f2607f')}</div></div>`;
   const mine=S.ord.filter(o=>o.mesa===S.mesa&&!['pagado','anulado'].includes(o.st)), ST=['nuevo','prep','listo','entregado'];
-  return `<div class="hero"><div class="w"><div class="t"><h1>${E(S.shops[0].name)}</h1><label for="mesa">Escaneaste el QR de<select id="mesa">${[1,2,3,4,5,6,7,8].map(m=>`<option value="${m}" ${m===S.mesa?'selected':''}>Mesa ${m}</option>`).join('')}</select></label></div>${art('copa','#e8963a','#7a2a6b','#f2607f')}</div></div>
-  <div class="w">${mine.length?`<section class="sec"><h2>Tu pedido</h2>${mine.map(o=>`<div class="tk"><div class="r sp"><b>Pedido ${o.id}</b><b>${M(tot(o.it))}</b></div>${lines(o.it)}${o.st==='rechazado'?`<p class="low">No se pudo preparar: ${E(o.why)}</p><button class="ln" data-a="dismiss" data-i="${o.id}">Entendido</button>`:`<div class="steps">${['Enviado','Preparando','Listo','Entregado'].map((n,i)=>`<span class="${i<=ST.indexOf(o.st)?'on':''}">${n}</span>`).join('')}</div>`}</div>`).join('')}<p>Total de la mesa: <b>${M(sum(mine.filter(o=>o.st!=='rechazado').map(o=>tot(o.it))))}</b>. Pagas al final, en caja.</p></section>`:''}
+  return `<div class="hero"><div class="w"><div class="t"><h1>${E(S.name)}</h1><label for="mesa">¿Dónde estás?<select id="mesa">${[...Array(S.mesas).keys()].map(k=>k+1).concat(0).map(m=>`<option value="${m}" ${m===S.mesa?'selected':''}>${m?'Mesa '+m:'Para llevar'}</option>`).join('')}</select></label></div>${art('copa','#e8963a','#7a2a6b','#f2607f')}</div></div>
+  <div class="w">${S.mesa?`<div class="r" style="padding-top:16px"><button class="g ln" data-a="call" data-i="mozo">Llamar al mozo</button><button class="g ln" data-a="call" data-i="cuenta">Pedir la cuenta</button></div>`:''}${S.tel?`<section class="sec"><h2>Tus sellos</h2><div class="sel" role="img" aria-label="${Math.min(8,S.sel[S.tel]||0)} de 8 sellos">${[...Array(8).keys()].map(k=>`<i class="${k<(S.sel[S.tel]||0)?'on':''}"></i>`).join('')}</div><p class="s">${(S.sel[S.tel]||0)>=8?'Ganaste un cono simple. Pídelo en caja.':`Te faltan ${8-(S.sel[S.tel]||0)} para un cono simple gratis.`}</p></section>`:''}${mine.length?`<section class="sec"><h2>Tu pedido</h2>${mine.map(o=>`<div class="tk"><div class="r sp"><b>Pedido ${o.id}</b><b>${M(tot(o.it))}</b></div>${lines(o.it)}${o.st==='rechazado'?`<p class="low">No se pudo preparar: ${E(o.why)}</p><button class="ln" data-a="dismiss" data-i="${o.id}">Entendido</button>`:`<div class="steps">${['Enviado','Preparando','Listo','Entregado'].map((n,i)=>`<span class="${i<=ST.indexOf(o.st)?'on':''}">${n}</span>`).join('')}</div>`}</div>`).join('')}<p>Total: <b>${M(sum(mine.filter(o=>o.st!=='rechazado').map(o=>tot(o.it))))}</b>. Pagas al final, en caja.</p></section>`:''}
   ${CATS.map((c,i)=>{const l=S.prod.filter(p=>p.cat===i&&p.on);return l.length?`<section class="sec"><h2>${c}</h2><div class="list">${l.map(p=>{const a=avail(p);return `<div class="it ${a?'':'off'}">${pic(p)}<div><h3>${E(p.name)}</h3><small>${E(p.desc)}</small><br><b>${M(p.price)}</b> <span class="q">${E(p.q)}</span>${a&&!p.bolas&&p.stock<=5?`<br><span class="low">Quedan ${p.stock}</span>`:''}</div>${a?`<button class="go" data-a="pick" data-i="${p.id}" aria-label="Elegir ${E(p.name)}">Elegir</button>`:'<b>Agotado</b>'}</div>`}).join('')}</div></section>`:''}).join('')}</div>`},
 pedidos(){
   const by=s=>S.ord.filter(o=>o.st===s);
-  const card=o=>`<div class="tk"><div class="r sp"><h2>Mesa ${o.mesa}</h2><small>N.º ${o.id}, ${ago(o.t)}</small></div>${lines(o.it)}<b>${M(tot(o.it))}</b><div class="r">${o.st==='nuevo'?`<button class="go g" data-a="ok" data-i="${o.id}">Confirmar</button><button class="bad" data-a="no" data-i="${o.id}">Rechazar</button>`:o.st==='prep'?`<button class="go g" data-a="listo" data-i="${o.id}">Marcar listo</button>`:`<button class="go g" data-a="entregar" data-i="${o.id}">Marcar entregado</button>`}</div></div>`;
+  const card=o=>`<div class="tk"><div class="r sp"><h2>${E(lugar(o))}</h2><small>N.º ${o.id}, ${ago(o.t)}</small></div>${lines(o.it)}<b>${M(tot(o.it))}</b><div class="r">${o.st==='nuevo'?`<button class="go g" data-a="ok" data-i="${o.id}">Confirmar</button><button class="bad" data-a="no" data-i="${o.id}">Rechazar</button>`:o.st==='prep'?`<button class="go g" data-a="listo" data-i="${o.id}">Marcar listo</button>`:`<button class="go g" data-a="entregar" data-i="${o.id}">Marcar entregado</button>`}</div></div>`;
   const col=(t,s,e)=>`<section><h2>${t} (${by(s).length})</h2>${by(s).map(card).join('')||`<p class="s">${e}</p>`}</section>`;
-  const ms=[...new Set(by('entregado').map(o=>o.mesa))].sort((a,b)=>a-b);
-  return `<div class="w"><div class="sec"><h1>Pedidos</h1><p class="s">Confirma solo si ves gente en la mesa. Al confirmar se descuenta el stock.</p></div><div class="cols" style="padding-top:12px">${col('Por confirmar','nuevo','Los pedidos nuevos aparecen aquí.')}${col('Preparando','prep','Nada en preparación.')}${col('Listos','listo','Nada por llevar a la mesa.')}
-  <section><h2>Por cobrar (${ms.length})</h2>${ms.map(m=>{const l=by('entregado').filter(o=>o.mesa===m);return `<div class="tk"><div class="r sp"><h2>Mesa ${m}</h2><b>${M(sum(l.map(o=>tot(o.it))))}</b></div>${lines(l.flatMap(o=>o.it))}<button class="go" data-a="cobrar" data-i="${m}">Cobrar mesa</button></div>`}).join('')||'<p class="s">No hay mesas por cobrar.</p>'}</section></div></div>`},
+  const ms=[...new Set(by('entregado').map(clave))];
+  return `<div class="w"><div class="sec"><h1>Pedidos</h1><p class="s">Confirma solo si ves gente en la mesa. Al confirmar se descuenta el stock.</p><label class="sw" for="snd"><input type="checkbox" id="snd" ${S.snd?'checked':''}>Sonido al llegar un pedido</label>${S.calls.map(c=>`<div class="call"><b>Mesa ${c.mesa} ${c.k==='mozo'?'llama al mozo':'pide la cuenta'}</b><span class="r"><span>${ago(c.t)}</span><button data-a="seen" data-i="${c.id}">Atendido</button></span></div>`).join('')}</div><div class="cols" style="padding-top:12px">${col('Por confirmar','nuevo','Los pedidos nuevos aparecen aquí.')}${col('Preparando','prep','Nada en preparación.')}${col('Listos','listo','Nada por llevar a la mesa.')}
+  <section><h2>Por cobrar (${ms.length})</h2>${ms.map(m=>{const l=by('entregado').filter(o=>clave(o)===m);return `<div class="tk"><div class="r sp"><h2>${E(lugar(l[0]))}</h2><b>${M(sum(l.map(o=>tot(o.it))))}</b></div>${lines(l.flatMap(o=>o.it))}<button class="go" data-a="cobrar" data-i="${m}">Cobrar</button></div>`}).join('')||'<p class="s">Nada por cobrar.</p>'}</section></div></div>`},
 carta(){
-  const d=new Date().setHours(0,0,0,0), v=S.ord.filter(o=>o.st==='pagado'&&o.t>=d), c={};
+  const d=day0(), v=S.ord.filter(o=>o.st==='pagado'&&o.t>=d), c={};
   v.forEach(o=>o.it.forEach(l=>l.fl.forEach(f=>c[f]=(c[f]||0)+l.n)));
   const best=Object.entries(c).sort((a,b)=>b[1]-a[1])[0], pays={};v.forEach(o=>pays[o.pay]=(pays[o.pay]||0)+tot(o.it));
-  return `<div class="band"><div class="w"><h1>Mi heladería hoy</h1><div class="nums"><div><b class="big">${M(sum(v.map(o=>tot(o.it))))}</b>cobrado</div><div><b class="big">${v.length}</b>pedidos pagados</div>${best?`<div><b class="big">${E(F(best[0])?.name||'Retirado')}</b>sabor más pedido, ${best[1]} bolas</div>`:''}</div>${v.length?`<p>${Object.entries(pays).map(([k,n])=>`${E(k)}: <b>${M(n)}</b>`).join(' &nbsp; ')}</p>`:'<p>Las ventas aparecen cuando cobras una mesa.</p>'}</div></div>
+  const hoy=sum(v.map(o=>tot(o.it))), venta=k=>{if(!k)return hoy;const a=d-k*864e5-36e5,b=a+72e5;return sum(S.hist.filter(h=>h.d>=a&&h.d<=b).map(h=>h.n))+sum(S.ord.filter(o=>o.st==='pagado'&&new Date(o.t).setHours(0,0,0,0)>=a&&new Date(o.t).setHours(0,0,0,0)<=b).map(o=>tot(o.it)))};
+  const sem=[...Array(7).keys()].map(k=>({k,n:venta(k)})), mx=Math.max(1,...sem.map(x=>x.n)), mes=sum([...Array(30).keys()].map(venta));
+  return `<div class="band"><div class="w"><div class="r sp"><h1>${E(S.name)} hoy</h1><button data-a="datos">Cambiar nombre y color</button></div><div class="nums"><div><b class="big">${M(sum(v.map(o=>tot(o.it))))}</b>cobrado</div><div><b class="big">${v.length}</b>pedidos pagados</div>${best?`<div><b class="big">${E(F(best[0])?.name||'Retirado')}</b>sabor más pedido, ${best[1]} bolas</div>`:''}</div>${v.length?`<p>${Object.entries(pays).map(([k,n])=>`${E(k)}: <b>${M(n)}</b>`).join(' &nbsp; ')}</p>`:'<p>Las ventas aparecen cuando cobras un pedido.</p>'}<div class="r"><button class="go" data-a="caja">Cerrar caja</button><button data-a="qr" data-i="1">QR de las mesas</button></div></div></div>
   <div class="w"><section class="sec"><div class="r sp"><h2>Sabores en vitrina</h2><button class="ln" data-a="edf" data-i="">Agregar sabor</button></div><div class="list">${S.flav.map(f=>`<div class="row"><div class="r sp"><b class="r"><i class="dot" style="background:${E(f.color)}"></i>${E(f.name)}</b><span class="${f.stock<=5?'low':''}">${f.stock?f.stock+' bolas':'Agotado'}</span></div><div class="meter"><i style="width:${Math.min(100,f.stock/f.rinde*100)}%;background:${E(f.color)}"></i></div><div class="r sp"><span class="q">${E(f.q)}</span><span class="r"><button class="ln" data-a="edf" data-i="${f.id}">Editar</button><button data-a="balde" data-i="${f.id}">Abrir balde (+${f.rinde})</button></span></div></div>`).join('')}</div></section>
-  <section class="sec"><div class="r sp"><h2>Productos</h2><button class="go" data-a="edp" data-i="">Agregar producto</button></div><div class="list">${S.prod.map(p=>`<div class="it ${p.on?'':'off'}">${pic(p)}<div><h3>${E(p.name)}</h3><b>${M(p.price)}</b> <span class="q">${E(p.q)}</span><br><span class="${!p.bolas&&p.stock<=5?'low':'s'}">${p.bolas?`Usa ${p.bolas} ${p.bolas>1?'bolas':'bola'}`:p.stock?`Stock: ${p.stock}`:'Agotado'}</span><label class="sw"><input type="checkbox" data-c="on" data-i="${p.id}" id="on-${p.id}" ${p.on?'checked':''}>En la carta de hoy</label></div><button class="ln" data-a="edp" data-i="${p.id}" aria-label="Editar ${E(p.name)}">Editar</button></div>`).join('')}</div></section></div>`},
-panel(){
-  const on=S.shops.filter(s=>s.on), paid=on.filter(s=>s.paid);
-  return `<div class="band"><div class="w"><h1>Mis heladerías</h1><div class="nums"><div><b class="big">${M(sum(paid.map(s=>s.fee)))}</b>cobrado este mes</div><div><b class="big">${M(sum(on.filter(s=>!s.paid).map(s=>s.fee)))}</b>por cobrar</div><div><b class="big">${on.length}</b>activas</div></div></div></div>
-  <div class="w"><section class="sec"><div class="r sp"><p class="s g">Esta pantalla es solo tuya. La heladería no la ve.</p><button class="go" data-a="eds">Agregar heladería</button></div><div class="list">${S.shops.map(s=>`<div class="row ${s.on?'':'off'}"><div class="r sp"><h3>${E(s.name)}</h3><b>${M(s.fee)} al mes</b></div><small>${E(s.who)}. ${s.on?'Servicio activo':'Servicio suspendido'}, ${s.paid?'mes pagado':'mes pendiente'}.</small><div class="r"><button class="ln" data-a="paid" data-i="${s.id}">${s.paid?'Marcar pendiente':'Marcar pagado'}</button><button class="${s.on?'bad':'go'}" data-a="shop" data-i="${s.id}">${s.on?'Suspender':'Activar'}</button></div></div>`).join('')}</div></section></div>`}
+  <section class="sec"><div class="r sp"><h2>Productos</h2><button class="go" data-a="edp" data-i="">Agregar producto</button></div><div class="list">${S.prod.map(p=>`<div class="it ${p.on?'':'off'}">${pic(p)}<div><h3>${E(p.name)}</h3><b>${M(p.price)}</b> <span class="q">${E(p.q)}</span><br><span class="${!p.bolas&&p.stock<=5?'low':'s'}">${p.bolas?`Usa ${p.bolas} ${p.bolas>1?'bolas':'bola'}`:p.stock?`Stock: ${p.stock}`:'Agotado'}</span><label class="sw"><input type="checkbox" data-c="on" data-i="${p.id}" id="on-${p.id}" ${p.on?'checked':''}>En la carta de hoy</label></div><button class="ln" data-a="edp" data-i="${p.id}" aria-label="Editar ${E(p.name)}">Editar</button></div>`).join('')}</div></section>
+  <section class="sec"><div class="r sp"><h2>Extras</h2><button class="ln" data-a="ede" data-i="">Agregar extra</button></div><div class="list">${S.ext.map(x=>`<div class="row"><div class="r sp"><b>${E(x.name)}</b><span class="r"><b>+ ${M(x.price)}</b><button class="ln" data-a="ede" data-i="${x.id}" aria-label="Editar ${E(x.name)}">Editar</button></span></div></div>`).join('')}</div></section>
+  <section class="sec"><h2>Ventas de los últimos 7 días</h2>${sem.map(x=>`<div class="day"><span>${x.k?new Date(d-x.k*864e5+432e5).toLocaleDateString('es-PE',{weekday:'short',day:'numeric'}):'Hoy'}</span><div class="meter"><i style="width:${x.n/mx*100}%"></i></div><b>${M(x.n)}</b></div>`).join('')}<p>En 30 días: <b>${M(mes)}</b></p></section>
+  ${S.cierres.length?`<section class="sec"><h2>Cierres de caja</h2>${S.cierres.slice(-7).reverse().map(c=>`<div class="row"><div class="r sp"><b>${new Date(c.t).toLocaleString('es-PE',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</b><b class="${c.con<c.esp?'low':''}">${dif(c.con-c.esp)}</b></div><small>Debía haber ${M(c.esp)}, se contó ${M(c.con)}</small></div>`).join('')}</section>`:''}
+  <section class="sec"><h2>Clientes con sellos</h2><p class="s">Cada pedido pagado suma 1 sello. Con 8, el cliente gana un cono simple.</p><div class="list">${Object.entries(S.sel).map(([t,n])=>`<div class="row"><div class="r sp"><b>${E(t)}</b><span>${n} de 8</span></div>${n>=8?`<button class="go" data-a="canje" data-i="${E(t)}">Entregar premio</button>`:''}</div>`).join('')}</div></section></div>`}
 };
-const TABS={cliente:'Cliente',pedidos:'Pedidos',carta:'Dueño',panel:'Mi panel'};
+const TABS={cliente:'Cliente',pedidos:'Pedidos',carta:'Dueño'};
 function draw(){
-  save();const n=S.ord.filter(o=>o.st==='nuevo').length;
+  save();document.documentElement.dataset.tema=S.tema;const n=S.ord.filter(o=>o.st==='nuevo').length+S.calls.length;
   $('nav').innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-a="tab" data-i="${k}" ${S.v===k?'aria-current="page"':''}>${t}${k==='pedidos'&&n?`<b>${n}</b>`:''}</button>`).join('');
   $('app').innerHTML=(V[S.v]||V.cliente)();
-  const q=sum(S.cart.map(l=>l.n)), b=$('bar');b.hidden=!(S.v==='cliente'&&q&&S.shops[0].on);
+  const q=sum(S.cart.map(l=>l.n)), b=$('bar');b.hidden=!(S.v==='cliente'&&q);
   b.innerHTML=`<button class="go" data-a="cart"><span>Ver pedido (${q})</span><span>${M(tot(S.cart))}</span></button>`;
 }
+const dif=n=>Math.abs(n)<.005?'Cuadra':n<0?`Faltan ${M(-n)}`:`Sobran ${M(n)}`;
+const cash=()=>{const u=S.cierres.at(-1)?.t||0,d=day0();return sum(S.ord.filter(o=>o.st==='pagado'&&o.pay==='Efectivo'&&o.t>=d&&o.t>u).map(o=>tot(o.it)))};
 const D=$('dlg'), open=h=>{D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0}, X='<button type="button" class="ln" data-a="close">Cerrar</button>';
 function drawPick(){
   const p=P(pick.pid), left=p.bolas-pick.fl.length, top=D.scrollTop, cnt=f=>pick.fl.filter(x=>x===f).length;
-  const note=$('note')?.value??'';
+  const note=$('note')?.value??'', xs=p.cat===1?[]:S.ext, pu=p.price+sum(S.ext.filter(x=>pick.ex.includes(x.id)).map(x=>x.price));
   open(`<div class="d"><h2>${E(p.name)}</h2>${p.bolas?`<p>${left?`Elige ${left} ${left>1?'bolas':'bola'}${pick.fl.length?' más':''}`:'Sabores listos'}</p><div>${S.flav.map(f=>`<div class="fl ${f.stock?'':'off'}"><i class="dot" style="background:${E(f.color)}"></i><div><b>${E(f.name)}</b><br><small>${E(f.q)}</small></div>${f.stock?`<div class="pm"><button data-a="fl-" data-i="${f.id}" ${cnt(f.id)?'':'disabled'} aria-label="Quitar ${E(f.name)}">−</button><b>${cnt(f.id)}</b><button data-a="fl+" data-i="${f.id}" ${left?'':'disabled'} aria-label="Agregar ${E(f.name)}">+</button></div>`:'<b>Agotado</b>'}</div>`).join('')}</div>`:`<p>${E(p.desc)}</p>`}
+  ${xs.length?`<div><b>Extras</b>${xs.map(x=>`<label class="sw" for="x-${x.id}"><input type="checkbox" id="x-${x.id}" data-c="ex" data-i="${x.id}" ${pick.ex.includes(x.id)?'checked':''}><span class="g">${E(x.name)}</span>+ ${M(x.price)}</label>`).join('')}</div>`:''}
   <div class="r sp"><b>Cantidad</b><div class="pm"><button data-a="n-" ${pick.n>1?'':'disabled'} aria-label="Menos">−</button><b>${pick.n}</b><button data-a="n+" aria-label="Más">+</button></div></div>
   <label for="note">Nota (opcional)<input id="note" maxlength="80" placeholder="Ej.: en vaso" value="${E(note)}"></label>
-  <button class="go" data-a="add" ${left?'disabled':''}>Agregar ${M(p.price*pick.n)}</button>${X}</div>`);D.scrollTop=top}
-const drawCart=()=>S.cart.length?open(`<div class="d"><h2>Pedido de la Mesa ${S.mesa}</h2>${S.cart.map((l,i)=>`<div class="r sp"><div class="g"><b>${l.n} × ${E(l.name)}</b><br><small>${l.fl.map(f=>E(F(f)?.name)).join(', ')} ${E(l.note)}</small></div><b>${M(l.price*l.n)}</b><button class="ln" data-a="del" data-i="${i}">Quitar</button></div>`).join('')}<p class="r sp"><b>Total</b><b class="big">${M(tot(S.cart))}</b></p><p class="s">Pagas al final, en caja.</p><button class="go" data-a="send">Enviar pedido</button>${X}</div>`):D.close();
+  <button class="go" data-a="add" ${left?'disabled':''}>Agregar ${M(pu*pick.n)}</button>${X}</div>`);D.scrollTop=top}
+const drawCart=()=>S.cart.length?open(`<div class="d"><h2>${S.mesa?'Pedido de la Mesa '+S.mesa:'Pedido para llevar'}</h2>${S.cart.map((l,i)=>`<div class="r sp"><div class="g"><b>${l.n} × ${E(l.name)}</b><br><small>${E([...l.fl.map(f=>F(f)?.name),...(l.ex||[]),l.note].filter(Boolean).join(', '))}</small></div><b>${M(l.price*l.n)}</b><button class="ln" data-a="del" data-i="${i}">Quitar</button></div>`).join('')}<p class="r sp"><b>Total</b><b class="big">${M(tot(S.cart))}</b></p>${S.mesa?'':`<label for="c-who">Tu nombre<input id="c-who" maxlength="30" autocomplete="given-name" value="${E(S.who)}"></label>`}<label for="c-tel">Celular para sumar sellos (opcional)<input id="c-tel" type="tel" inputmode="numeric" maxlength="11" placeholder="9 dígitos" value="${E(S.tel)}"></label><p class="s">Pagas al final, en caja.</p><button class="go" data-a="send">Enviar pedido</button>${X}</div>`):D.close();
 const opt=(a,v)=>a.map(([k,t])=>`<option value="${E(k)}" ${k==v?'selected':''}>${E(t)}</option>`).join('');
 const same=a=>a.map(x=>[x,x]);
 const A={
   tab(i){S.v=i;draw();scrollTo(0,0)}, close(){D.close()},
-  pick(i){pick={pid:i,fl:[],n:1};D.innerHTML='';drawPick()},
+  pick(i){pick={pid:i,fl:[],ex:[],n:1};D.innerHTML='';drawPick()},
   'fl+'(i){pick.fl.push(i);drawPick()}, 'fl-'(i){pick.fl.splice(pick.fl.indexOf(i),1);drawPick()},
   'n+'(){pick.n++;drawPick()}, 'n-'(){pick.n--;drawPick()},
-  add(){const p=P(pick.pid),l={pid:p.id,name:p.name,price:p.price,n:pick.n,fl:pick.fl,note:$('note').value.trim()},e=lack([...S.cart,l]);if(e)return warn(e);S.cart.push(l);D.close();draw();say('Agregado a tu pedido')},
+  add(){const p=P(pick.pid),xs=S.ext.filter(x=>pick.ex.includes(x.id)),l={pid:p.id,name:p.name,price:p.price+sum(xs.map(x=>x.price)),n:pick.n,fl:pick.fl,ex:xs.map(x=>x.name),note:$('note').value.trim()},e=lack([...S.cart,l]);if(e)return warn(e);S.cart.push(l);D.close();draw();say('Agregado a tu pedido')},
   cart(){drawCart()}, del(i){S.cart.splice(i,1);draw();drawCart()},
-  send(){const e=lack(S.cart);if(e)return warn(e);S.ord.push({id:S.seq++,mesa:S.mesa,st:'nuevo',t:Date.now(),it:S.cart});S.cart=[];D.close();draw();scrollTo(0,0);say('Pedido enviado. Míralo en la pestaña Pedidos')},
+  send(){const e=lack(S.cart);if(e)return warn(e);const w=($('c-who')?.value||'').trim(),t=$('c-tel').value.replace(/\D/g,'');if(!S.mesa&&!w)return warn('Escribe tu nombre para llamarte cuando esté listo');if(t&&!/^9\d{8}$/.test(t))return warn('El celular debe tener 9 dígitos y empezar con 9');if(w)S.who=w;S.tel=t;beep();S.ord.push({id:S.seq++,mesa:S.mesa,st:'nuevo',t:Date.now(),it:S.cart,who:S.mesa?'':w,tel:t});S.cart=[];D.close();draw();scrollTo(0,0);say('Pedido enviado. Míralo en la pestaña Pedidos')},
   dismiss(i){O(i).st='anulado';draw()},
   ok(i){const o=O(i),e=lack(o.it);if(e)return say(e+'. Repón stock o rechaza el pedido');for(const[k,n]of Object.entries(need(o.it)))(F(k)||P(k)).stock-=n;o.st='prep';draw();say('Confirmado. Stock descontado')},
   no(i){open(`<div class="d"><h2>Rechazar pedido ${E(i)}</h2><p>El cliente verá el motivo.</p>${['No hay nadie en la mesa','Se acabó un producto','Pedido repetido'].map(w=>`<button data-a="why" data-i="${E(i)}" data-w="${w}">${w}</button>`).join('')}${X}</div>`)},
   why(i,b){const o=O(i);o.st='rechazado';o.why=b.dataset.w;D.close();draw();say('Pedido rechazado')},
   listo(i){O(i).st='listo';draw()}, entregar(i){O(i).st='entregado';draw()},
-  cobrar(m){const l=S.ord.filter(o=>o.mesa==m&&o.st==='entregado'),pend=S.ord.some(o=>o.mesa==m&&['nuevo','prep','listo'].includes(o.st));open(`<div class="d"><h2>Cobrar Mesa ${E(m)}</h2><b class="big">${M(sum(l.map(o=>tot(o.it))))}</b>${pend?'<p class="low">Esta mesa todavía tiene pedidos en camino. Aquí solo cobras lo entregado.</p>':''}<p>¿Cómo pagó?</p>${['Efectivo','Yape','Tarjeta'].map(w=>`<button class="go" data-a="pay" data-i="${E(m)}" data-w="${w}">${w}</button>`).join('')}${X}</div>`)},
-  pay(m,b){S.ord.forEach(o=>{if(o.mesa==m&&o.st==='entregado'){o.st='pagado';o.pay=b.dataset.w;o.t=Date.now()}});D.close();draw();say('Mesa cobrada. Ya suma en las ventas de hoy')},
+  cobrar(m){const l=S.ord.filter(o=>clave(o)===m&&o.st==='entregado'),pend=S.ord.some(o=>clave(o)===m&&['nuevo','prep','listo'].includes(o.st));open(`<div class="d"><h2>Cobrar: ${E(lugar(l[0]))}</h2><b class="big">${M(sum(l.map(o=>tot(o.it))))}</b>${pend?'<p class="low">Esta mesa todavía tiene pedidos en camino. Aquí solo cobras lo entregado.</p>':''}<p>¿Cómo pagó?</p>${['Efectivo','Yape','Tarjeta'].map(w=>`<button class="go" data-a="pay" data-i="${E(m)}" data-w="${w}">${w}</button>`).join('')}${X}</div>`)},
+  pay(m,b){S.ord.forEach(o=>{if(clave(o)===m&&o.st==='entregado'){if(o.tel)S.sel[o.tel]=(S.sel[o.tel]||0)+1;o.st='pagado';o.pay=b.dataset.w;o.t=Date.now()}});S.calls=S.calls.filter(c=>!(c.k==='cuenta'&&'m'+c.mesa===m));D.close();draw();say('Cobrado. Ya suma en las ventas de hoy')},
   balde(i){const f=F(i);f.stock+=f.rinde;draw();say(`${f.name}: ahora hay ${f.stock} bolas`)},
   edf(i){const f=F(i)||{name:'',color:'#f2607f',q:'Artesanal',stock:0,rinde:70};open(`<form data-f="flav" data-i="${E(i)}"><h2>${i?'Editar sabor':'Agregar sabor'}</h2><label for="f-name">Nombre<input id="f-name" name="name" required maxlength="40" value="${E(f.name)}"></label><div class="two"><label for="f-q">Calidad<select id="f-q" name="q">${opt(same(QUAL),f.q)}</select></label><label for="f-color">Color<input id="f-color" name="color" type="color" value="${E(f.color)}" style="width:100%;height:44px"></label><label for="f-stock">Bolas que quedan<input id="f-stock" name="stock" type="number" min="0" step="1" required value="${f.stock}"></label><label for="f-rinde">Bolas por balde<input id="f-rinde" name="rinde" type="number" min="1" step="1" required value="${f.rinde}"></label></div><button class="go">Guardar sabor</button>${X}</form>`)},
   edp(i){const p=P(i)||{name:'',desc:'',cat:1,kind:'paleta',color:'#f2607f',q:'Artesanal',price:'',bolas:0,stock:10};open(`<form data-f="prod" data-i="${E(i)}"><h2>${i?'Editar producto':'Agregar producto'}</h2><label for="p-name">Nombre<input id="p-name" name="name" required maxlength="50" value="${E(p.name)}"></label><label for="p-desc">Descripción<input id="p-desc" name="desc" maxlength="90" value="${E(p.desc)}"></label><div class="two"><label for="p-price">Precio (S/)<input id="p-price" name="price" type="number" min="0.1" step="0.1" required value="${p.price}"></label><label for="p-q">Calidad<select id="p-q" name="q">${opt(same(QUAL),p.q)}</select></label><label for="p-cat">Sección<select id="p-cat" name="cat">${opt(CATS.map((c,k)=>[k,c]),p.cat)}</select></label><label for="p-kind">Dibujo<select id="p-kind" name="kind">${opt(Object.entries(KIND),p.kind)}</select></label><label for="p-bolas">Bolas que usa<input id="p-bolas" name="bolas" type="number" min="0" max="6" step="1" required value="${p.bolas}"></label><label for="p-stock">Stock (unidades)<input id="p-stock" name="stock" type="number" min="0" step="1" required value="${p.stock}"></label></div><p class="s">Si usa bolas, el stock sale de los sabores. Si es una paleta o postre, pon 0 bolas y escribe las unidades.</p><label for="p-img">Foto (opcional)<input id="p-img" name="img" type="file" accept="image/*"></label><button class="go">Guardar producto</button>${i?`<button type="button" class="bad" data-a="delp" data-i="${E(i)}">Eliminar producto</button>`:''}${X}</form>`)},
   delp(i,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toca otra vez para eliminar';return}S.prod=S.prod.filter(p=>p.id!==i);S.cart=S.cart.filter(l=>l.pid!==i);D.close();draw();say('Producto eliminado')},
-  eds(){open(`<form data-f="shop"><h2>Agregar heladería</h2><label for="s-name">Nombre<input id="s-name" name="name" required maxlength="50"></label><label for="s-who">Dueño o contacto<input id="s-who" name="who" required maxlength="50"></label><label for="s-fee">Mensualidad (S/)<input id="s-fee" name="fee" type="number" min="1" step="1" required value="60"></label><button class="go">Guardar heladería</button>${X}</form>`)},
-  paid(i){const s=S.shops.find(s=>s.id===i);s.paid=!s.paid;draw()},
-  shop(i){const s=S.shops.find(s=>s.id===i);s.on=!s.on;draw();say(s.on?'Servicio activado':s.id==='s1'?'Suspendida. Mira la pestaña Cliente':'Servicio suspendido')},
+  call(k){if(S.calls.some(c=>c.mesa===S.mesa&&c.k===k))return say('Ya avisamos. Enseguida te atienden');S.calls.push({id:newId(),mesa:S.mesa,k,t:Date.now()});beep();draw();say(k==='mozo'?'Listo, el mozo ya fue avisado':'Listo, ya pedimos tu cuenta')},
+  seen(i){S.calls=S.calls.filter(c=>c.id!==i);draw()},
+  canje(t){S.sel[t]-=8;draw();say('Premio entregado. Se descontaron 8 sellos')},
+  ede(i){const x=S.ext.find(x=>x.id===i)||{name:'',price:1};open(`<form data-f="ext" data-i="${E(i)}"><h2>${i?'Editar extra':'Agregar extra'}</h2><label for="e-name">Nombre<input id="e-name" name="name" required maxlength="40" value="${E(x.name)}"></label><label for="e-price">Precio (S/)<input id="e-price" name="price" type="number" min="0" step="0.1" required value="${x.price}"></label><button class="go">Guardar extra</button>${i?`<button type="button" class="bad" data-a="dele" data-i="${E(i)}">Eliminar extra</button>`:''}${X}</form>`)},
+  dele(i,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toca otra vez para eliminar';return}S.ext=S.ext.filter(x=>x.id!==i);D.close();draw();say('Extra eliminado')},
+  datos(){open(`<form data-f="datos"><h2>Datos de la heladería</h2><label for="d-name">Nombre<input id="d-name" name="name" required maxlength="40" value="${E(S.name)}"></label><label for="d-tema">Color<select id="d-tema" name="tema">${opt([['fresa','Fresa'],['menta','Menta'],['cielo','Cielo'],['lucuma','Lúcuma']],S.tema)}</select></label><label for="d-mesas">Cantidad de mesas<input id="d-mesas" name="mesas" type="number" min="1" max="60" step="1" required value="${S.mesas}"></label><button class="go">Guardar datos</button>${X}</form>`)},
+  caja(){const c=cash();open(`<form data-f="caja"><h2>Cerrar caja</h2><p>Ventas en efectivo desde el último cierre de hoy: <b>${M(c)}</b></p><label for="k-fondo">Sencillo con el que empezaste (S/)<input id="k-fondo" name="fondo" type="number" min="0" step="0.1" required value="50"></label><label for="k-con">Efectivo que contaste (S/)<input id="k-con" name="con" type="number" min="0" step="0.1" required></label><button class="go">Guardar cierre</button>${X}</form>`)},
+  qr(i){const m=+i;open(`<div class="d"><h2>QR de la Mesa ${m}</h2><div id="qr"></div><label for="q-mesa">Mesa<select id="q-mesa">${opt([...Array(S.mesas).keys()].map(k=>[k+1,'Mesa '+(k+1)]),m)}</select></label><label for="q-url">Dirección de la carta<input id="q-url" type="url" value="${E(S.url)}"></label><p class="s">Al escanearlo se abre la carta en esta mesa. En la demo, los pedidos de otro celular no llegan a este.</p>${X}</div>`);
+    if(!window.qrcode){$('qr').textContent='No se pudo cargar el QR. Revisa tu internet y vuelve a abrir.';$('qr').style.color='#3d0f35';return}const q=qrcode(0,'M');q.addData(S.url.split('#')[0]+'#mesa-'+m);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})},
   reset(i,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toca otra vez para reiniciar';setTimeout(()=>{b.textContent='Reiniciar demo';delete b.dataset.sure},4000);return}S=seed();b.textContent='Reiniciar demo';delete b.dataset.sure;draw();scrollTo(0,0);say('Demo reiniciada')}
 };
 /* dentro de una ventana abierta el aviso va adentro, porque la ventana tapa el resto */
 function warn(t){let w=$('warn');if(!w){w=document.createElement('p');w.id='warn';w.className='low';w.setAttribute('role','alert');D.querySelector('.go').before(w)}w.textContent=t}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.i??'',b)});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='mesa'){S.mesa=+t.value;S.cart=[];draw()}else if(t.dataset.c==='on'){P(t.dataset.i).on=t.checked;draw()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.c==='ex'){pick.ex=t.checked?[...pick.ex,t.dataset.i]:pick.ex.filter(x=>x!==t.dataset.i);drawPick()}else if(t.id==='snd'){S.snd=t.checked;beep();draw()}else if(t.id==='q-mesa')A.qr(t.value);else if(t.id==='q-url'){if(/^https:\/\/\S+$/.test(t.value)){S.url=t.value;save();A.qr($('q-mesa').value)}else say('La dirección debe empezar con https://')}else if(t.id==='mesa'){S.mesa=+t.value;S.cart=[];draw()}else if(t.dataset.c==='on'){P(t.dataset.i).on=t.checked;draw()}});
 async function shrink(f){const b=await createImageBitmap(f),c=document.createElement('canvas'),k=Math.min(b.width,b.height);c.width=c.height=200;c.getContext('2d').drawImage(b,(b.width-k)/2,(b.height-k)/2,k,k,0,0,200,200);return c.toDataURL('image/jpeg',.8)}
-document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),i=f.dataset.i;d.name=d.name.trim();if(!d.name)return warn('Escribe un nombre');
-  if(f.dataset.f==='shop')S.shops.push({id:newId(),name:d.name,who:d.who,fee:+d.fee,paid:false,on:true});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),i=f.dataset.i;if('name' in d)d.name=d.name.trim();if(d.name==='')return warn('Escribe un nombre');
+  if(f.dataset.f==='ext'){const x={name:d.name,price:+d.price};i?Object.assign(S.ext.find(x=>x.id===i),x):S.ext.push({id:newId(),on:true,...x})}
+  else if(f.dataset.f==='datos'){S.name=d.name;S.tema=d.tema;S.mesas=+d.mesas;if(S.mesa>S.mesas){S.mesa=1;S.cart=[]}}
+  else if(f.dataset.f==='caja'){const c={t:Date.now(),esp:+d.fondo+cash(),con:+d.con};S.cierres.push(c);D.close();draw();return say('Caja cerrada. '+dif(c.con-c.esp))}
   else if(f.dataset.f==='flav'){const x={name:d.name,color:d.color,q:d.q,stock:+d.stock,rinde:+d.rinde};i?Object.assign(F(i),x):S.flav.push({id:newId(),...x})}
   else{const x={name:d.name,desc:d.desc,price:+d.price,q:d.q,cat:+d.cat,kind:d.kind,bolas:+d.bolas,stock:+d.stock};if(d.img&&d.img.size){try{x.img=await shrink(d.img)}catch(_){return warn('No se pudo leer esa foto. Prueba con otra en JPG o PNG')}}
     S.cart=S.cart.filter(l=>l.pid!==i);i?Object.assign(P(i),x):S.prod.push({id:newId(),color:'#f2607f',on:true,...x})}
   D.close();draw();say('Guardado')});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.prod)S=d;draw()};
+const start=d=>{if(d&&d.prod)S=fix(d);const m=/^#mesa-(\d+)$/.exec(location.hash);if(m&&+m[1]>=1&&+m[1]<=S.mesas){S.v='cliente';if(S.mesa!==+m[1])S.cart=[];S.mesa=+m[1]}draw()};
 hot?.ready?hot.ready(start):start(hot?.data);
 setInterval(()=>{if(S.v==='pedidos'&&!D.open)draw()},60000);
 }
