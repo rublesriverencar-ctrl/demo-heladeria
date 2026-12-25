@@ -1,11 +1,8 @@
-# Frutibet: demo de pedidos para heladerías
+# Frutibet
 
-Demo de un sistema donde el cliente escanea un QR en su mesa y hace su pedido.
+Carta y pedidos por QR de Frutibet, helado artesanal de frutas andinas.
 
-Pantallas: Cliente, Caja y Dueño. Incluye extras, para llevar, sellos, cierre de caja, reporte y QR por mesa.
+- `index.html`: demo. Usa datos de ejemplo y guarda todo en el celular donde se abre.
+- `pedidos/index.html`: página conectada a Supabase. El cliente pide sin cuenta. Caja y Dueño entran con correo y clave.
 
-- Todo está en `index.html`. Para probarlo, abre ese archivo en el navegador.
-- Los productos, ventas y clientes son de ejemplo.
-- Los datos se guardan solo en el celular o computadora donde se abre.
-
-Falta para el sistema real: base de datos, pedidos entre celulares y usuarios con clave.
+La llave que aparece en `pedidos/index.html` es la pública. Los permisos los controla la base de datos.
