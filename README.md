@@ -2,7 +2,7 @@
 
 Demo de un sistema donde el cliente escanea un QR en su mesa y hace su pedido.
 
-Pantallas: Cliente, Pedidos y Dueño. Incluye extras, para llevar, llamar al mozo, pedir la cuenta, sellos, cierre de caja, reporte y QR por mesa.
+Pantallas: Cliente, Caja y Dueño. Incluye extras, para llevar, sellos, cierre de caja, reporte y QR por mesa.
 
 - Todo está en `index.html`. Para probarlo, abre ese archivo en el navegador.
 - Los productos, ventas y clientes son de ejemplo.
