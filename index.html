@@ -84,9 +84,12 @@ dialog form,dialog .d{display:grid;gap:14px}.two{display:grid;grid-template-colu
 .day{display:grid;grid-template-columns:64px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}.day b{text-align:right}.day .meter{height:18px;border-radius:6px}.day .meter i{background:var(--acc)}
 #qr{background:#fff;border-radius:16px;padding:12px;width:min(260px,100%);margin:auto}#qr svg{display:block;width:100%;height:auto}
 #msg{pointer-events:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:var(--plum);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 2px var(--acc)}#msg:empty{display:none}
+#aviso{position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom,0px));z-index:6;margin:auto;max-width:640px;background:var(--bg);border-radius:18px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;box-shadow:0 0 0 1px var(--line),0 10px 34px #2b0a1640}#aviso[hidden]{display:none}#aviso p{flex:1 1 240px;line-height:1.35}
+.pol h3{margin-top:6px}.pol p{line-height:1.45}
 </style>
 <main id="app"></main>
-<footer id="foot" class="w r sp"><span>Las fotos son referenciales, creadas con IA. Demo con productos, ventas y clientes de ejemplo. Todo se guarda solo en este celular.</span><button class="ln" data-a="reset">Reiniciar demo</button></footer>
+<footer id="foot" class="w r sp"><span>Las fotos son referenciales, creadas con IA. Demo con productos, ventas y clientes de ejemplo. Todo se guarda solo en este celular.</span><span class="r"><button class="ln" data-a="priv">Privacidad y cookies</button><button class="ln" data-a="reset">Reiniciar demo</button></span></footer>
+<div id="aviso" role="region" aria-label="Aviso de privacidad" hidden><p>No usamos cookies de publicidad. Tu pedido se guarda en tu celular.</p><span class="r"><button class="ln" data-a="priv">Leer más</button><button class="go" data-a="visto">Entendido</button></span></div>
 <div id="bar" hidden></div>
 <dialog id="dlg"></dialog>
 <div id="msg" role="status"></div>
@@ -205,7 +208,7 @@ function draw(){
   save();document.documentElement.dataset.tema=S.tema;const n=S.ord.filter(o=>o.st==='nuevo').length+S.calls.length;
   $('nav').innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-a="tab" data-i="${k}" ${S.v===k?'aria-current="page"':''}>${t}${k==='pedidos'&&n?`<b>${n}</b>`:''}</button>`).join('');
   $('app').innerHTML=(V[S.v]||V.cliente)();
-  const q=sum(S.cart.map(l=>l.n)), b=$('bar');b.hidden=!(S.v==='cliente'&&q);
+  const q=sum(S.cart.map(l=>l.n)), b=$('bar');b.hidden=!(S.v==='cliente'&&q);$('aviso').hidden=!!S.visto||S.v!=='cliente'||!b.hidden;
   b.innerHTML=`<button class="go" data-a="cart"><span>Ver pedido (${q})</span><span>${M(tot(S.cart))}</span></button>`;
 }
 const dif=n=>Math.abs(n)<.005?'Cuadra':n<0?`Faltan ${M(-n)}`:`Sobran ${M(n)}`;
@@ -250,6 +253,15 @@ const A={
   caja(){const c=cash();open(`<form data-f="caja"><h2>Cerrar caja</h2><p>Ventas en efectivo desde el último cierre de hoy: <b>${M(c)}</b></p><label for="k-fondo">Sencillo con el que empezaste (S/)<input id="k-fondo" name="fondo" type="number" min="0" step="0.1" required value="50"></label><label for="k-con">Efectivo que contaste (S/)<input id="k-con" name="con" type="number" min="0" step="0.1" required></label><button class="go">Guardar cierre</button>${X}</form>`)},
   qr(i){const m=+i;open(`<div class="d"><h2>QR de la Mesa ${m}</h2><div id="qr"></div><label for="q-mesa">Mesa<select id="q-mesa">${opt([...Array(S.mesas).keys()].map(k=>[k+1,'Mesa '+(k+1)]),m)}</select></label><label for="q-url">Dirección de la carta<input id="q-url" type="url" value="${E(S.url)}"></label><p class="s">Al escanearlo se abre la carta en esta mesa. En la demo, los pedidos de otro celular no llegan a este.</p>${X}</div>`);
     if(!window.qrcode){$('qr').textContent='No se pudo cargar el QR. Revisa tu internet y vuelve a abrir.';$('qr').style.color='#3d0f35';return}const q=qrcode(0,'M');q.addData(S.url.split('#')[0]+'#mesa-'+m);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})},
+  visto(){S.visto=true;draw()},
+  priv(){open(`<div class="d pol"><h2>Privacidad y cookies</h2>
+<h3>¿Usamos cookies?</h3><p>No. Esta página no pone cookies de publicidad ni te sigue por internet.</p>
+<h3>¿Qué se guarda?</h3><p>Tu mesa, tu pedido y, si los escribes, tu nombre y tu celular. En esta demo todo queda solo en el celular donde la abriste. No llega a la heladería ni a nadie más.</p>
+<h3>¿Para qué sirve?</h3><p>Tu nombre es para llamarte cuando pides para llevar. Tu celular es para sumar tus sellos, y es opcional.</p>
+<h3>Servicios de otras empresas</h3><p>La página está en GitHub y usa letras de Google y una herramienta de jsDelivr para el QR. Al abrirla, esas empresas reciben datos técnicos, como la dirección de internet de tu equipo.</p>
+<h3>¿Cómo borro mis datos?</h3><p>Con este botón se borra todo lo guardado en este celular y la demo vuelve a empezar.</p>
+<button class="bad" data-a="borra">Borrar mis datos</button><p class="s">Actualizado el 25 de diciembre de 2026.</p>${X}</div>`)},
+  borra(i,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toca otra vez para borrar';return}S=seed();S.visto=true;D.close();draw();scrollTo(0,0);say('Listo, tus datos se borraron')},
   reset(i,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toca otra vez para reiniciar';setTimeout(()=>{b.textContent='Reiniciar demo';delete b.dataset.sure},4000);return}S=seed();b.textContent='Reiniciar demo';delete b.dataset.sure;draw();scrollTo(0,0);say('Demo reiniciada')}
 };
 /* dentro de una ventana abierta el aviso va adentro, porque la ventana tapa el resto */
