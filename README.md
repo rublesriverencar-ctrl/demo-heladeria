@@ -1,4 +1,4 @@
-# Demo de pedidos para heladerías
+# Frutibet: demo de pedidos para heladerías
 
 Demo de un sistema donde el cliente escanea un QR en su mesa y hace su pedido.
 
