@@ -210,7 +210,7 @@ const roca=`<section class="roca"><svg viewBox="0 0 640 230" aria-hidden="true">
 ['Lechuza Machay','La cueva de las lechuzas, con un riachuelo por dentro. En el camino de Chaglla a Yanano, a 8 km de Chaglla.','<path d="M18 14l10 7q14-6 28 0l10-7-1 22q3 32-23 42-26-10-23-42z"/><g fill="none" stroke="#c9a27c" stroke-width="4"><circle cx="32" cy="36" r="8"/><circle cx="52" cy="36" r="8"/><path d="M38 48l4 6 4-6M30 62q12 8 24 0"/></g>'],
 ['Laguna Linda Linda','La llaman el espejo de agua. En el caserío Linda Linda, a unas tres horas de Molino.','<circle cx="42" cy="18" r="10"/><path d="M4 48 22 26l14 18 14-16 30 20z"/><path d="M6 58h72M14 67h56M24 76h36" stroke="#7d2413" stroke-width="5" stroke-linecap="round"/>']
 ].map(([n,t,d])=>`<div><svg viewBox="0 0 84 84" aria-hidden="true"><g filter="url(#pigmento)" fill="#7d2413">${d}</g></svg><dt>${n}</dt><dd>${t}</dd></div>`).join('')}</dl></div></section>`;
-const FOTO={'una-bola':1,'dos-bolas':1,copa:1}, FF=['granadilla','pucumpuy','papayita','tomate','aguaymanto','shillanco','leche-mani','lucuma','fresa','coco','mango','cacao','tuna','cerveza','yogur','ron-pasas'];
+const FOTO=Object.fromEntries(['una-bola','dos-bolas','copa','cafe','humita','tamal','chicharron-mote','mote-huevo','papa-frita-huevo','papa-cocida-huevo'].map(k=>[k,1])), FF=['granadilla','pucumpuy','papayita','tomate','aguaymanto','shillanco','leche-mani','lucuma','fresa','coco','mango','cacao','tuna','cerveza','yogur','ron-pasas'];
 const imgF=f=>f.foto?db.storage.from('fotos').getPublicUrl(f.foto).data.publicUrl:FF.includes(f.clave)?`img/${f.clave}.jpg?v=7`:'';
 // Falta pagar: el pedido nuevo que espera su Yape, y el que ya se prepara sin haber pagado.
 // Solo avisa cuando falta algun sabor; si estan todos, no sale nada.
