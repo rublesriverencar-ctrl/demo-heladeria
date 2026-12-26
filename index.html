@@ -8,12 +8,12 @@
 <title>Panatawa, pide tu helado</title>
 <meta name="description" content="Carta y pedidos de Panatawa, helado artesanal de frutas andinas.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://rublesriverencar-ctrl.github.io/panatawa/"><meta property="og:title" content="Panatawa, heladería artesanal"><meta property="og:description" content="Elige tus sabores y pide desde tu celular."><meta property="og:image" content="https://rublesriverencar-ctrl.github.io/panatawa/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="es_PE">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Serif+Text&display=swap">
 <style>
 :root{color-scheme:light dark;--hero:#5d1024;--deep:#2e0615;--bg:light-dark(#fff,#1d0710);--ink:light-dark(#2b0a16,#fbe9e6);--soft:light-dark(#735560,#d3b0b4);--pink:light-dark(#fbe6e0,#33101d);--card:light-dark(#fbeeea,#33101d);--line:light-dark(#ecd3cd,#55283a);--acc:#e2b36b;--plum:#2b0a16;--bad:light-dark(#a8142f,#ff9f9f);--btn:light-dark(var(--hero),#f6d3cc);--bt:light-dark(#fff,#2b0a16)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,"Avenir Next",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "DM Serif Text","DM Serif Display",Georgia,serif;font-synthesis:none;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2,.big{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance}
 h1{font-size:clamp(38px,10vw,64px)}h2{font-size:30px}h3{font-size:17px;line-height:1.3}
 small,.s{font-size:14px;color:var(--soft)}
@@ -86,11 +86,12 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .tk{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}.tk ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px;align-items:start}.cols>section{display:grid;gap:12px}
 .caja{background:var(--pink);min-height:80dvh;padding-bottom:30px}.cbar{background:var(--hero);color:#fff;padding-block:18px 20px}.cbar .sw{font-size:16px;font-weight:500}.cbar .sw input{accent-color:var(--acc)}
+.caja .etapas.txt button,.cbar .etapas.txt button{padding-inline:clamp(4px,1.8vw,18px)}
 .etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.etapas button{display:grid;justify-items:center;align-content:center;gap:2px;padding:10px 2px;border-radius:18px;background:#ffffff1c;color:#fff;font-size:14px;line-height:1.15}.etapas b{font:400 30px/1 "DM Serif Display",Georgia,serif}.etapas [aria-pressed=true]{background:#fff;color:#2b0a16}
 .tab{padding-top:22px}.tab section{display:none}.tab section.on{display:grid;gap:22px;max-width:560px;margin:auto}.tab h2{display:none}.vacio{text-align:center;padding:44px 20px;font-size:18px;color:var(--soft)}.consejo{text-align:center;color:var(--soft);font-size:15px;padding-top:18px}
 .ticket{--c:light-dark(#fff,#240c16);background:var(--c);padding:18px 18px 28px;border-radius:22px 22px 0 0;display:grid;gap:14px;-webkit-mask:radial-gradient(circle 9px at 50% 100%,#0000 98%,#000) 50% 100%/24px 100%;mask:radial-gradient(circle 9px at 50% 100%,#0000 98%,#000) 50% 100%/24px 100%}
 .ticket header{display:flex;gap:16px;align-items:center}.ticket header .g{display:grid;font-size:16px;color:var(--soft);line-height:1.35}.quien{color:var(--ink);font-size:20px}
-.mesa{flex:none;width:86px;height:86px;border-radius:50%;background:var(--hero);color:#fff;display:grid;place-content:center;justify-items:center;font:400 42px/.95 "DM Serif Display",Georgia,serif}.mesa.num4{font-size:32px}.mesa small{font:500 14px/1 Jost,sans-serif;color:#f6d3cc}.mesa.lleva{font-size:19px;line-height:1.05;text-align:center;background:var(--acc);color:#2b0a16}
+.mesa{flex:none;width:86px;height:86px;border-radius:50%;background:var(--hero);color:#fff;display:grid;place-content:center;justify-items:center;font:400 42px/.95 "DM Serif Display",Georgia,serif}.mesa.num4{font-size:32px}.mesa small{font:500 14px/1 "DM Serif Text",Georgia,serif;color:#f6d3cc}.mesa.lleva{font-size:19px;line-height:1.05;text-align:center;background:var(--acc);color:#2b0a16}
 .ticket ul{list-style:none;margin:0;padding:0;border-block:1.5px dashed var(--line)}.ticket li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:12px}.ticket li+li{border-top:1px solid var(--line)}.ticket li .g{flex:1 1 120px;line-height:1.3;font-size:18px}.fotos{display:flex}.fotos .dot{width:58px;height:58px;box-shadow:0 0 0 3px var(--c)}.fotos .dot+.dot{margin-left:-20px}.sab{display:block;font-size:16px;color:var(--soft)}
 .nt{flex:1 0 100%;background:color-mix(in srgb,var(--acc) 28%,var(--c));border-radius:12px;padding:8px 12px;font-weight:500}.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:18px}.tot b{font:400 34px/1 "DM Serif Display",Georgia,serif}
 .ticket .ya{min-height:58px;font-size:20px;font-weight:600;width:100%}.ticket .no{background:none;color:var(--bad);justify-self:center;min-height:44px}
